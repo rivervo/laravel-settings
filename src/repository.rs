@@ -13,21 +13,33 @@ fn decode(payload: &str) -> Value {
     serde_json::from_str(payload).unwrap_or(Value::Null)
 }
 
-fn encode(payload: &Value) -> String {
-    serde_json::to_string(payload).unwrap_or_else(|_| "null".to_owned())
+/// Binds a payload as JSON, which the `json` column takes on every driver (PostgreSQL refuses text
+/// there), and SQLite stores as text.
+fn encode(payload: &Value) -> db::Value<'static> {
+    db::Value::json(payload)
+}
+
+/// A `payload` column, decoded. SQLite (and a text column) reads it as text, while MySQL's and
+/// PostgreSQL's `json` columns read only as JSON.
+struct Payload(Value);
+
+impl db::Decode for Payload {
+    fn decode(row: &db::AnyRow, index: usize) -> laravel::Result<Self> {
+        match <String as db::Decode>::decode(row, index) {
+            Ok(text) => Ok(Self(decode(&text))),
+            Err(_) => <Value as db::Decode>::decode(row, index).map(Self),
+        }
+    }
 }
 
 /// The properties of `group`, decoded: `getPropertiesInGroup`.
 pub(crate) async fn properties_in_group(group: &str) -> laravel::Result<Map<String, Value>> {
-    let rows: Vec<(String, String)> = table()
+    let rows: Vec<(String, Payload)> = table()
         .filter(col("group").eq(group.to_owned()))
         .select([col("name"), col("payload")])
         .get()
         .await?;
-    Ok(rows
-        .into_iter()
-        .map(|(name, payload)| (name, decode(&payload)))
-        .collect())
+    Ok(rows.into_iter().map(|(name, payload)| (name, payload.0)).collect())
 }
 
 /// `checkIfPropertyExists`.
@@ -41,12 +53,12 @@ pub(crate) async fn property_exists(group: &str, name: &str) -> laravel::Result<
 
 /// `getPropertyPayload`.
 pub(crate) async fn property_payload(group: &str, name: &str) -> laravel::Result<Value> {
-    let payload: Option<String> = table()
+    let payload: Option<Payload> = table()
         .filter(col("group").eq(group.to_owned()))
         .filter(col("name").eq(name.to_owned()))
         .value("payload")
         .await?;
-    Ok(payload.as_deref().map_or(Value::Null, decode))
+    Ok(payload.map_or(Value::Null, |payload| payload.0))
 }
 
 /// `createProperty`.

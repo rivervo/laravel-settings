@@ -42,11 +42,17 @@ impl Settings for MissingGroupSettings {
     }
 }
 
+/// SQLite in memory, or the database in `DATABASE_URL` (run the tests with `--features mysql` or
+/// `--features postgres` for those drivers).
+fn database_url() -> String {
+    std::env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite::memory:".to_owned())
+}
+
 fn configure(config: impl Fn(&mut SettingsConfig) + Send + Sync + 'static) -> laravel::foundation::ApplicationBuilder {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_envs([("DATABASE_URL", database_url())])
         .with_envs([
-            ("DATABASE_URL", "sqlite::memory:"),
             ("CACHE_STORE", "memory"),
             ("APP_KEY", "base64:2fl+Ktvkfl+Fuz4Qp/A75G2RTiWVA/ZoKZvp6fiiM10="),
         ])
@@ -80,11 +86,13 @@ async fn it_can_load_and_save_settings(_app: Application) -> laravel::Result<()>
     let reloaded = GeneralSettings::load().await?;
     assert_eq!(reloaded, settings);
 
-    let stored: Option<String> = laravel::db::table("settings")
+    let stored: Option<serde_json::Value> = laravel::db::table("settings")
         .filter(laravel::db::col("name").eq("api_key"))
         .value("payload")
         .await?;
-    assert!(!stored.unwrap_or_default().contains("secret"));
+    let stored = stored.expect("the api_key payload");
+    assert!(stored.is_string());
+    assert!(!stored.to_string().contains("secret"));
     assert_eq!(settings.to_array()?["site_name"], json!("Rivervo"));
     Ok(())
 }
@@ -136,7 +144,7 @@ async fn settings_are_cached(_app: Application) -> laravel::Result<()> {
     let mut settings = GeneralSettings::load().await?;
     laravel::db::table("settings")
         .filter(laravel::db::col("name").eq("site_name"))
-        .update(laravel::db::Values::new().set("payload", "\"Direct\""))
+        .update(laravel::db::Values::new().set("payload", laravel::db::Value::json("Direct")))
         .await?;
     assert_eq!(GeneralSettings::load().await?.site_name, "Spatie");
     settings.save().await?;
