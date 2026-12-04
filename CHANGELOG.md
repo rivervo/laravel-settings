@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-04
+
+- Requires laravel-rust 0.2. Its `laravel::db::migrations!` macro is now declared at module level (`laravel::db::migrations!(fn migrations = "...");`), so applications on laravel-rust 0.1 stay on the previous release.
+
 ## 0.1.1 — 2026-12-02
 
 - Settings load on MySQL and PostgreSQL: the `payload` column is `json`, which those drivers don't read as text, so every load failed with a `500` ("mismatched types ... SQL type `JSON`"). The payload now reads as JSON there (and as text on SQLite or a text column), and writes bind as JSON, which PostgreSQL's `json` column needs.

@@ -48,6 +48,8 @@ fn database_url() -> String {
     std::env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite::memory:".to_owned())
 }
 
+laravel::db::migrations!(fn migrations = "tests/database/migrations");
+
 fn configure(config: impl Fn(&mut SettingsConfig) + Send + Sync + 'static) -> laravel::foundation::ApplicationBuilder {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
@@ -60,7 +62,7 @@ fn configure(config: impl Fn(&mut SettingsConfig) + Send + Sync + 'static) -> la
             providers.add(SettingsServiceProvider);
         })
         .with_config(move |settings, _| config(settings.section_mut::<SettingsConfig>()))
-        .with_migrations(laravel::db::migrations!("tests/database/migrations"))
+        .with_migrations(migrations())
         .refresh_database()
 }
 

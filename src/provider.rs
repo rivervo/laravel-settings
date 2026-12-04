@@ -16,12 +16,14 @@ use laravel::foundation::ServiceProvider;
 #[derive(Debug, Clone, Copy, Default)]
 pub struct SettingsServiceProvider;
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 impl ServiceProvider for SettingsServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.discover(env!("CARGO_CRATE_NAME"), env);
     }
 
     fn register(&self, app: &mut Registrar) {
-        app.migrations().add(laravel::db::migrations!("database/migrations"));
+        app.migrations().add(migrations());
     }
 }

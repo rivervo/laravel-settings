@@ -16,7 +16,7 @@
 - [Events](#events)
 - [Testing](#testing)
 - [Differences from PHP](#differences-from-php)
-- [Not yet ported (planned for 0.2)](#not-yet-ported-planned-for-02)
+- [Not yet ported (planned for a later release)](#not-yet-ported-planned-for-a-later-release)
 - [License](#license)
 
 ## Installation
@@ -151,7 +151,7 @@ cargo test --all-features
 - Encrypted values use Laravel Rust's encryption, so they can't be shared with a PHP application.
 - Locking is a set of associated functions rather than methods on a loaded instance.
 
-## Not yet ported (planned for 0.2)
+## Not yet ported (planned for a later release)
 
 - The Redis repository and several repositories (`repository()`).
 - Settings discovery and the `settings:discover`, `settings:clear-discovered`, `settings:clear-cache` and `make:setting` / `make:settings-migration` commands.
