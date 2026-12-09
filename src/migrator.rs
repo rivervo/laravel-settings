@@ -24,7 +24,7 @@ fn json(value: impl Serialize) -> laravel::Result<Value> {
 /// // database/migrations/2026_01_02_000000_create_general_settings.rs
 /// use laravel_settings::SettingsMigrator;
 ///
-/// pub async fn migrate(_tx: &mut laravel::db::AnyTransaction<'_>) -> laravel::Result<()> {
+/// pub async fn migrate(_tx: &mut laravel::db::Transaction<'_>) -> laravel::Result<()> {
 ///     SettingsMigrator.add("general.site_name", "Spatie").await?;
 ///     SettingsMigrator.add("general.site_active", true).await
 /// }

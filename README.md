@@ -84,10 +84,10 @@ Properties are created by migrations with `SettingsMigrator`, PHP's `$this->migr
 
 ```rust
 // database/migrations/2026_01_02_000000_create_general_settings.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 use laravel_settings::SettingsMigrator;
 
-pub async fn migrate(_tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(_tx: &mut Transaction<'_>) -> laravel::Result<()> {
     SettingsMigrator.add("general.site_name", "Spatie").await?;
     SettingsMigrator.add("general.site_active", true).await
 }

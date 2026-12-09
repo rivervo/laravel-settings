@@ -24,7 +24,7 @@ fn encode(payload: &Value) -> db::Value<'static> {
 struct Payload(Value);
 
 impl db::Decode for Payload {
-    fn decode(row: &db::AnyRow, index: usize) -> laravel::Result<Self> {
+    fn decode(row: &db::Row, index: usize) -> laravel::Result<Self> {
         match <String as db::Decode>::decode(row, index) {
             Ok(text) => Ok(Self(decode(&text))),
             Err(_) => <Value as db::Decode>::decode(row, index).map(Self),
