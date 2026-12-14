@@ -1,0 +1,13 @@
+{
+  "ports": "spatie/laravel-settings",
+  "parity": "partial",
+  "missing": [
+    "Redis settings repository",
+    "Multiple settings repositories (repository() per settings class)",
+    "Settings discovery and settings:discover / settings:clear-discovered commands",
+    "settings:clear-cache command",
+    "make:setting and make:settings-migration commands",
+    "LoadingSettings event",
+    "Custom settings casts for property types serde cannot handle"
+  ]
+}
