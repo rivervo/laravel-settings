@@ -4,6 +4,11 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-30
+
+- Requires laravel-rust 0.7 (no code changes). Applications on laravel-rust 0.5 stay on the previous release. This release covers both laravel-rust 0.6 and 0.7. Saving settings upserts on `group` and `name`, the columns of the table's only unique index, so laravel-rust 0.6's stricter MySQL/MariaDB upserts don't change it.
+- Cargo.lock updated to the latest compatible dependencies.
+
 ## 0.5.0 — 2026-12-24
 
 - Requires laravel-rust 0.5 (`laravel-rust = "0.5"`). The crate uses none of the APIs 0.5 changed (job dispatch returning `Option`, the removed `retry_on_lost_connection`, the new `locale` fields on `config::app::App`), so there are no code changes. Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.5.0/docs/upgrade.md).
